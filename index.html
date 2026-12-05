@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ano letivo em bimestres</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* VOICE: agenda escolar clara, para estudantes do 1º ano; direta e calma.
+   IDEA: a régua de um planner anual, com a semana atual passada a marca-texto.
+   PICTURE: a faixa dos quatro bimestres, cada semana uma barra; tocar abre o bimestre.
+   COLOUR and TYPE: branco; uma cor por bimestre; amarelo marca-texto só para "agora". Fraunces + Atkinson Hyperlegible.
+   LAYOUT: faixa no alto, ocupando a largura; abaixo, esta semana, avaliações e leituras. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121418);--card:light-dark(#f6f7f9,#1b1e24);--ink:light-dark(#16181d,#eceef2);--mute:light-dark(#5d6470,#9aa1ad);--line:light-dark(#e2e5ea,#2b3038);
+--b1:light-dark(#d9482f,#ef6a50);--b2:light-dark(#0e8486,#2fb3b5);--b3:light-dark(#2d5fd6,#6a92f2);--b4:light-dark(#7a3aa8,#a974d2);--mk:#ffd93b;--mkink:#16181d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,4vw,56px) max(4vw,14px)}.wrap{max-width:1240px;margin:0 auto}
+.note{font-size:13px;color:var(--mute)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mk);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{padding-bottom:10px}.top h1{font-size:clamp(30px,4.6vw,48px)}
+.top p{margin:6px 0 0;color:var(--mute)}
+.pinrow{position:relative;height:34px;margin-top:22px}
+.pin{position:absolute;bottom:4px;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:700;background:var(--mk);color:var(--mkink);padding:2px 9px;border-radius:6px;transition:left .3s}
+.pin::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-bottom:0;border-top-color:var(--mk)}
+.pin[hidden]{display:none}
+.strip{display:flex;gap:8px}
+.seg{--c:var(--b1);flex:1 1 0;display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 10px;transition:border-color .2s,transform .2s}
+.seg:hover{border-color:var(--c);transform:translateY(-2px)}
+.seg.cur{border:2px solid var(--c);padding:11px 11px 9px}
+.seg-hd{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px}
+.seg-hd::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.seg-dt{font-size:13px;color:var(--mute);white-space:nowrap}
+.ticks{display:flex;gap:3px;height:64px;padding-top:12px;align-items:stretch}
+.t{flex:1;position:relative;border-radius:3px;background:color-mix(in srgb,var(--c) 18%,transparent)}
+.t.pas{background:var(--c)}
+.t.cur{background:var(--mk);box-shadow:0 0 0 2px var(--mkink) inset}
+.t.av::after{content:"";position:absolute;top:-11px;left:50%;width:7px;height:7px;border-radius:50%;background:var(--ink);transform:translateX(-50%)}
+.seg-ft{font-size:13px;color:var(--mute)}
+.lg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--mute)}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.lg i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.s-short{display:none}
+@media(max-width:600px){.strip{gap:5px}.seg{padding:9px 7px 8px;border-radius:10px}.seg.cur{padding:8px 6px 7px}
+.s-long{display:none}.s-short{display:inline}.seg-hd{font-size:14px;gap:5px}.seg-hd::before{width:8px;height:8px}
+.ticks{height:44px;gap:2px}.seg-ft{display:none}.seg-dt{font-size:12px}}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Língua Portuguesa · 1º ano</h1>
+  <p>Ano letivo de 2026, em quatro bimestres. Toque num bimestre para ver as semanas.</p>
+  <div class="pinrow" id="pinrow"><span class="pin" id="pin" hidden></span></div>
+  <nav class="strip" id="strip" aria-label="Bimestres"></nav>
+  <div class="lg"><span><i style="background:var(--b4)"></i>semana já dada</span><span><i style="background:var(--mk);box-shadow:0 0 0 2px #16181d inset"></i>esta semana</span><span><i style="background:color-mix(in srgb,var(--b4) 18%,transparent)"></i>semana por vir</span><span><i style="width:8px;height:8px;border-radius:50%;background:var(--ink)"></i>avaliação</span></div>
+  <p class="note" style="margin-top:10px">Calendário, aulas e avaliações de exemplo, para teste. Capas ilustrativas.</p>
+</div></header>
+
+<style>
+.grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.card h2{font-size:22px;margin-bottom:12px}
+.now-k{font-size:14px;color:var(--mute)}
+.now-t{font-family:Fraunces,Georgia,serif;font-size:clamp(24px,3vw,32px);line-height:1.15;margin:8px 0 14px}
+.now-t mark{background:var(--mk);color:var(--mkink);padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.next{border-top:1px solid var(--line);padding-top:12px;font-size:15px}
+.avl{list-style:none;margin:0;padding:0}
+.avl li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.avl li:last-child{border:0}
+.avl b{font-weight:700}.avl small{grid-column:1;color:var(--mute);font-size:13px}
+.avl .st{grid-row:1/3;grid-column:2;align-self:center;font-size:13px;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.st.feita{color:var(--mute);border:1px solid var(--line)}.st.prox{background:var(--ink);color:var(--bg)}
+</style>
+<main class="band" style="padding-top:12px"><div class="wrap">
+  <div class="grid">
+    <section class="card" aria-labelledby="h-now"><h2 id="h-now">Esta semana</h2><div id="now"></div></section>
+    <section class="card" aria-labelledby="h-av"><h2 id="h-av">Avaliações do ano</h2><ul class="avl" id="avl"></ul></section>
+  </div>
+</div></main>
+
+<style>
+.covers{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:18px}
+.bk{display:flex;flex-direction:column;gap:7px}
+.cv{aspect-ratio:2/3;border-radius:4px 8px 8px 4px;background:var(--cc);color:#fff;padding:14% 12%;display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 6px 14px rgba(0,0,0,.18);position:relative;overflow:hidden}
+.cv::before{content:"";position:absolute;inset:7%;border:1px solid rgba(255,255,255,.45);border-radius:3px}
+.cv b{font-family:Fraunces,Georgia,serif;font-size:clamp(15px,1.6vw,19px);line-height:1.1;position:relative}
+.cv small{font-size:12px;letter-spacing:.02em;position:relative;opacity:.9}
+.cv i{display:block;width:34%;height:2px;background:rgba(255,255,255,.7);position:relative}
+.bk span{font-size:13px;color:var(--mute)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:24px;margin-bottom:16px">Leituras do ano</h2>
+  <div class="covers" id="lv"></div>
+</div></section>
+
+<style>
+#veu{position:fixed;inset:0;background:rgba(10,12,16,.45);opacity:0;transition:opacity .3s;z-index:9}
+#veu.on{opacity:1}
+#foco{--c:var(--b1);position:fixed;z-index:10;background:var(--bg);border:2px solid var(--c);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+[hidden]{display:none!important}
+.f-hd{display:flex;align-items:center;gap:8px;background:var(--c);color:#fff;padding:10px 10px 10px 16px;flex:none}
+.f-hd div{flex:1}.f-hd h2{font-size:clamp(22px,3vw,30px)}.f-hd p{margin:2px 0 0;font-size:14px;opacity:.92}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:22px;line-height:1;flex:none}
+.ib:hover{background:rgba(255,255,255,.28)}.ib:disabled{opacity:.35;cursor:default}
+.f-bd{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.f-in{max-width:880px;margin:0 auto;padding:18px clamp(14px,3vw,28px) 36px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chip{font-size:13px;padding:4px 11px;border-radius:99px;background:var(--ink);color:var(--bg)}
+.wk{list-style:none;margin:0 0 28px;padding:0}
+.w{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:4px 14px;align-items:baseline;padding:13px 10px;border-bottom:1px solid var(--line);border-radius:8px}
+.w-n{font-weight:700;font-size:15px;white-space:nowrap}.w-n small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.w-t{font-size:17px}
+.w.pas .w-t{color:var(--mute)}
+.w.cur{background:var(--mk);color:var(--mkink);border-color:transparent}
+.w.cur .w-n small{color:#4a4630}
+.agora{display:inline-block;font-style:normal;font-size:12px;font-weight:700;background:var(--mkink);color:var(--mk);padding:1px 8px;border-radius:99px;margin-left:8px;vertical-align:2px}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:6px;border:2px solid var(--c);color:var(--c);white-space:nowrap}
+.w.cur .tag{border-color:var(--mkink);color:var(--mkink)}
+.f-in h3{font-size:20px;margin:0 0 14px}
+@media(max-width:600px){.w{grid-template-columns:5.6em minmax(0,1fr);padding:12px 6px}.tag{grid-column:2;justify-self:start}.w-t{font-size:16px}.f-hd{padding:8px 8px 8px 12px;gap:4px}.ib{width:40px;height:40px}}
+</style>
+<div id="veu" hidden></div>
+<section id="foco" hidden role="dialog" aria-modal="true" aria-labelledby="fTit">
+  <header class="f-hd">
+    <button class="ib" id="fPrev" aria-label="Bimestre anterior">‹</button>
+    <div><h2 id="fTit"></h2><p id="fSub"></p></div>
+    <button class="ib" id="fNext" aria-label="Próximo bimestre">›</button>
+    <button class="ib" id="fX" aria-label="Fechar">×</button>
+  </header>
+  <div class="f-bd" id="fBd"></div>
+</section>
+
+<script>
+{
+const M=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+const LIVROS=[
+ {t:'Odisseia',a:'Homero',c:'#0f5e7a',b:1},
+ {t:'Os Lusíadas',a:'Luís de Camões',c:'#8c2f39',b:2},
+ {t:'Agamêmnon',a:'Ésquilo',c:'#a5482a',b:3},
+ {t:'Canção para ninar menino grande',a:'Conceição Evaristo',c:'#b07a12',b:3},
+ {t:'Sermões',a:'Antônio Vieira',c:'#4b2e83',b:4},
+ {t:'Poemas escolhidos',a:'Gregório de Matos',c:'#3d4a5c',b:4}];
+const BIM=[
+ {n:1,ini:'2026-02-09',fim:'2026-04-17',av:{6:'Formativa 1'},sem:['Acolhida: o que é ler um clássico','Homero e a tradição oral','Odisseia, cantos I a IV: a Telemaquia','Odisseia, cantos V a VIII: Ulisses entre os feácios','Narrador e ponto de vista','Odisseia, cantos IX a XII: os relatos de Ulisses','Notícia e reportagem: o que distingue os gêneros','Odisseia, cantos XIII a XXIV: o retorno a Ítaca','Produção escrita: reescrever um episódio','Revisão e fechamento do bimestre']},
+ {n:2,ini:'2026-04-27',fim:'2026-07-03',av:{4:'Formativa 2',10:'Somativa 1'},sem:['Camões e a épica renascentista','Os Lusíadas: proposição, invocação e dedicatória','A oitava-rima e a estrutura da epopeia','O episódio de Inês de Castro','O Velho do Restelo','O Gigante Adamastor na pintura e na gravura','Editorial e artigo de opinião','Escrita em duplas','A Ilha dos Amores e revisão','Avaliação somativa e devolutivas']},
+ {n:3,ini:'2026-07-27',fim:'2026-10-02',av:{5:'Formativa 3',9:'Trabalho de leitura'},sem:['A tragédia grega e os festivais de Atenas','Agamêmnon: prólogo e entrada do coro','O coro e as personagens','Escrevivência: quem é Conceição Evaristo','Leitura de "Canção para ninar menino grande"','Agamêmnon: Cassandra e Clitemnestra','Período composto: coordenação','Período composto: subordinação','Roda de conversa sobre "Canção para ninar menino grande"','Ensaios e fechamento do bimestre']},
+ {n:4,ini:'2026-10-13',fim:'2026-12-18',av:{2:'Apresentação de Agamêmnon',6:'Formativa 4',10:'Somativa 2'},sem:['O Barroco: contexto e características','Ensaio geral e apresentação de Agamêmnon','Vieira: Sermão pelo bom sucesso das armas','Vieira: Sermão XIV do Rosário e os engenhos','Gregório de Matos: lírica e sátira','Avaliação formativa','Do Barroco ao Arcadismo: Tomás Antônio Gonzaga','O Barroco em diálogo com textos de hoje','Revisão para a somativa','Avaliação somativa e encerramento do ano']}];
+
+const d=s=>{const[y,m,x]=s.split('-').map(Number);return new Date(y,m-1,x)};
+const add=(t,n)=>{const x=new Date(t);x.setDate(x.getDate()+n);return x};
+const seg2=t=>add(t,-((t.getDay()+6)%7));
+const fmt=t=>t.getDate()+' '+M[t.getMonth()];
+const rg=(a,b)=>a.getMonth()===b.getMonth()?a.getDate()+'–'+fmt(b):fmt(a)+' – '+fmt(b);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n0=new Date();const hoje=new Date(n0.getFullYear(),n0.getMonth(),n0.getDate());
+
+for(const b of BIM){
+  const i0=d(b.ini),f0=d(b.fim),m0=seg2(i0);
+  b.i0=i0;b.f0=f0;
+  b.w=b.sem.map((t,k)=>{const s=add(m0,7*k),e=add(s,6);
+    const a=k===0?i0:s,z=add(s,4)>f0?f0:add(s,4);
+    return{k:k+1,t,av:b.av[k+1]||'',r:rg(a,z),st:hoje<s?'fut':hoje>e?'pas':'cur'}});
+  b.st=b.w.some(w=>w.st==='cur')?'cur':hoje>f0?'pas':hoje<i0?'fut':'rec';
+}
+const ATUAL=(()=>{for(const b of BIM)for(const w of b.w)if(w.st==='cur')return{b,w};return null})();
+
+const strip=document.getElementById('strip');
+strip.innerHTML=BIM.map(b=>{
+  const nav=Object.keys(b.av).length,nl=LIVROS.filter(l=>l.b===b.n).length;
+  return `<button class="seg ${b.st==='cur'?'cur':''}" id="seg${b.n}" data-b="${b.n}" style="--c:var(--b${b.n});flex-grow:${b.w.length}" aria-label="${b.n}º bimestre, ${rg(b.i0,b.f0)}">
+  <span class="seg-hd"><span class="s-long">${b.n}º bimestre</span><span class="s-short">${b.n}º</span></span>
+  <span class="seg-dt"><span class="s-long">${rg(b.i0,b.f0)}</span><span class="s-short">${M[b.i0.getMonth()]}–${M[b.f0.getMonth()]}</span></span>
+  <span class="ticks">${b.w.map(w=>`<i class="t ${w.st}${w.av?' av':''}" title="Semana ${w.k} · ${w.r}${w.av?' · '+esc(w.av):''}"></i>`).join('')}</span>
+  <span class="seg-ft">${nav} ${nav===1?'avaliação':'avaliações'} · ${nl} ${nl===1?'livro':'livros'}</span></button>`}).join('');
+
+const pin=document.getElementById('pin'),pinrow=document.getElementById('pinrow');
+const posPin=()=>{
+  const pr=pinrow.getBoundingClientRect();let x=null;
+  const c=strip.querySelector('.t.cur');
+  if(c){const r=c.getBoundingClientRect();x=r.left+r.width/2-pr.left}
+  else{const pas=BIM.filter(b=>hoje>b.f0);if(pas.length&&pas.length<4){const r=document.getElementById('seg'+pas[pas.length-1].n).getBoundingClientRect();x=r.right+4-pr.left}}
+  if(x===null){pin.hidden=true;return}
+  pin.hidden=false;pin.textContent='hoje, '+fmt(hoje);
+  const half=pin.offsetWidth/2;x=Math.max(half,Math.min(pr.width-half,x));
+  pin.style.left=x+'px';pin.style.setProperty('--ax','0');
+};
+const roPin=new ResizeObserver(posPin);roPin.observe(strip);
+
+const proxAv=()=>{for(const b of BIM)for(const w of b.w)if(w.av&&w.st!=='pas')return{b,w};return null};
+const now=document.getElementById('now');
+{const p=proxAv();
+ let h='';
+ if(ATUAL){const{b,w}=ATUAL;
+   h+=`<div class="now-k">${b.n}º bimestre · semana ${w.k} de ${b.w.length} · ${w.r}</div><div class="now-t"><mark>${esc(w.t)}</mark></div>`}
+ else{h+=`<div class="now-k">${fmt(hoje)}</div><div class="now-t">${hoje>BIM[3].f0?'O ano letivo terminou.':hoje<BIM[0].i0?'As aulas ainda não começaram.':'Recesso entre bimestres.'}</div>`}
+ if(p){const ws=Math.round((seg2(d(p.b.ini)).getTime()+7*864e5*(p.w.k-1)-seg2(hoje).getTime())/(7*864e5));
+   const q=ws<=0?'nesta semana':ws===1?'na próxima semana':'daqui a '+ws+' semanas';
+   h+=`<div class="next">Próxima avaliação: <b>${esc(p.w.av)}</b>, ${q} (${p.b.n}º bimestre, semana ${p.w.k}, ${p.w.r}).</div>`}
+ now.innerHTML=h;}
+
+document.getElementById('avl').innerHTML=BIM.flatMap(b=>b.w.filter(w=>w.av).map(w=>{
+  const st=w.st==='pas'?'<span class="st feita">realizada</span>':(proxAv()?.w===w?'<span class="st prox">próxima</span>':'');
+  return `<li><b>${esc(w.av)}</b>${st}<small>${b.n}º bimestre · semana ${w.k} · ${w.r}</small></li>`})).join('');
+
+const capa=l=>`<div class="bk"><div class="cv" style="--cc:${l.c}"><b>${esc(l.t)}</b><i></i><small>${esc(l.a)}</small></div><span>${l.b}º bimestre</span></div>`;
+document.getElementById('lv').innerHTML=LIVROS.map(capa).join('');
+
+const foco=document.getElementById('foco'),veu=document.getElementById('veu'),fBd=document.getElementById('fBd');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let aberto=0;
+const alvo=r=>{const vw=innerWidth,vh=innerHeight;const top=Math.round(Math.max(12,Math.min(r?r.top-16:vh*.1,vh*.22)));return{left:12,top,width:vw-24,height:vh-top-12}};
+const px=o=>({left:o.left+'px',top:o.top+'px',width:o.width+'px',height:o.height+'px'});
+const preencher=n=>{
+  const b=BIM[n-1];foco.style.setProperty('--c',`var(--b${n})`);
+  document.getElementById('fTit').textContent=n+'º bimestre';
+  const est=b.st==='cur'?`semana ${ATUAL.w.k} de ${b.w.length}`:b.st==='pas'?'concluído':b.st==='fut'?'por começar':'';
+  document.getElementById('fSub').textContent=rg(b.i0,b.f0)+' · '+b.w.length+' semanas'+(est?' · '+est:'');
+  document.getElementById('fPrev').disabled=n===1;document.getElementById('fNext').disabled=n===4;
+  const avs=b.w.filter(w=>w.av);
+  fBd.innerHTML=`<div class="f-in">
+   <div class="chips">${avs.map(w=>`<span class="chip">${esc(w.av)} · sem. ${w.k}</span>`).join('')}</div>
+   <ol class="wk">${b.w.map(w=>`<li class="w ${w.st}"><span class="w-n">Semana ${w.k}<small>${w.r}</small></span><span class="w-t">${esc(w.t)}${w.st==='cur'?'<em class="agora">esta semana</em>':''}</span>${w.av?`<span class="tag">${esc(w.av)}</span>`:''}</li>`).join('')}</ol>
+   <h3>Leituras do bimestre</h3><div class="covers">${LIVROS.filter(l=>l.b===n).map(capa).join('')}</div></div>`;
+  fBd.scrollTop=0;
+  const c=fBd.querySelector('.w.cur');if(c)requestAnimationFrame(()=>{fBd.scrollTop=Math.max(0,c.offsetTop-fBd.clientHeight*.3)});
+};
+const abrir=n=>{
+  const r=document.getElementById('seg'+n).getBoundingClientRect();
+  const vis=r.bottom>0&&r.top<innerHeight;
+  preencher(n);aberto=n;
+  foco.hidden=false;veu.hidden=false;document.documentElement.style.overflow='hidden';
+  const a=alvo(vis?r:null);Object.assign(foco.style,px(a));
+  requestAnimationFrame(()=>veu.classList.add('on'));
+  if(!RM&&vis&&foco.animate){
+    foco.animate([{...px(r),borderRadius:'14px'},{...px(a),borderRadius:'18px'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+    fBd.animate([{opacity:0},{opacity:1}],{duration:260,delay:160,fill:'backwards'});
+  }
+  document.getElementById('fX').focus({preventScroll:true});
+};
+const fechar=()=>{
+  if(!aberto)return;const n=aberto;aberto=0;
+  const s=document.getElementById('seg'+n),r=s.getBoundingClientRect();
+  veu.classList.remove('on');
+  const fim=()=>{foco.hidden=true;veu.hidden=true;document.documentElement.style.overflow='';s.focus({preventScroll:true})};
+  if(!RM&&foco.animate){const an=foco.animate([{...px(alvo(r)),opacity:1},{...px(r),opacity:.2}],{duration:300,easing:'cubic-bezier(.4,0,.6,1)'});an.onfinish=fim}else fim();
+};
+const ir=n=>{
+  if(n===aberto)return;
+  if(n&&aberto){preencher(n);aberto=n;fBd.animate&&!RM&&fBd.animate([{opacity:0},{opacity:1}],{duration:200})}
+  else if(n)abrir(n);else fechar();
+  try{const h=n?'bim-'+n:'inicio';if(location.hash.slice(1)!==h)location.hash=h}catch(e){}
+};
+const lerHash=()=>{const m=/^#bim-([1-4])$/.exec(location.hash);return m?Number(m[1]):0};
+strip.addEventListener('click',e=>{const s=e.target.closest('.seg');if(s)ir(Number(s.dataset.b))});
+document.getElementById('fX').addEventListener('click',()=>ir(0));
+document.getElementById('fPrev').addEventListener('click',()=>aberto>1&&ir(aberto-1));
+document.getElementById('fNext').addEventListener('click',()=>aberto<4&&ir(aberto+1));
+veu.addEventListener('click',()=>ir(0));
+addEventListener('keydown',e=>{if(!aberto)return;
+  if(e.key==='Escape')ir(0);else if(e.key==='ArrowLeft'&&aberto>1)ir(aberto-1);else if(e.key==='ArrowRight'&&aberto<4)ir(aberto+1)});
+addEventListener('hashchange',()=>{const n=lerHash();if(n!==aberto)ir(n)});
+addEventListener('resize',()=>{if(aberto){const t=parseFloat(foco.style.top)||12;Object.assign(foco.style,px({left:12,top:Math.min(t,innerHeight*.22),width:innerWidth-24,height:innerHeight-Math.min(t,innerHeight*.22)-12}))}});
+const h0=lerHash();if(h0)abrir(h0);
+}
+</script>
+</body>
+</html>
